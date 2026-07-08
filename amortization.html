@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amortization Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --border-color: #334155;
+            --border-focus: #fbbf24;
+            --text-primary: #cbd5e1;
+            --text-secondary: #94a3b8;
+            --text-accent: #fbbf24;
+            --text-accent-secondary: #94a3b8;
+            --color-positive: #34d399;
+            --color-negative: #f87171;
+            --color-info: #60a5fa;
+            --color-gold: #fbbf24;
+        }
+        .theme-purple-pink {
+            --bg-primary: #2a1a3e;
+            --bg-secondary: #3e2c55;
+            --bg-tertiary: #503f67;
+            --border-color: #6d5a88;
+            --border-focus: #f472b6;
+            --text-primary: #e9d5ff;
+            --text-secondary: #d8b4fe;
+            --text-accent: #f472b6;
+            --text-accent-secondary: #c084fc;
+            --color-positive: #f472b6;
+            --color-negative: #fb7185;
+            --color-info: #a78bfa;
+            --color-gold: #f472b6;
+        }
+        .theme-49ers-gold-rush {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2c2c2c;
+            --bg-tertiary: #404040;
+            --border-color: #404040;
+            --border-focus: #b3995d;
+            --text-primary: #f5f5f5;
+            --text-secondary: #cccccc;
+            --text-accent: #b3995d;
+            --text-accent-secondary: #aa0000;
+            --color-positive: #b3995d;
+            --color-negative: #aa0000;
+            --color-info: #c4b38a;
+            --color-gold: #b3995d;
+        }
+        .theme-corporate-blue {
+            --bg-primary: #0d1b2a;
+            --bg-secondary: #1b263b;
+            --bg-tertiary: #415a77;
+            --border-color: #415a77;
+            --border-focus: #778da9;
+            --text-primary: #e0e1dd;
+            --text-secondary: #b0b5b8;
+            --text-accent: #778da9;
+            --text-accent-secondary: #b0b5b8;
+            --color-positive: #6a994e;
+            --color-negative: #bc4749;
+            --color-info: #778da9;
+            --color-gold: #778da9;
+        }
+        .theme-modern-graphite {
+            --bg-primary: #1c1c1c;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #4a4a4a;
+            --border-color: #4a4a4a;
+            --border-focus: #00f5d4;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --text-accent: #00f5d4;
+            --text-accent-secondary: #cccccc;
+            --color-positive: #00f5d4;
+            --color-negative: #ff4d6d;
+            --color-info: #4cc9f0;
+            --color-gold: #00f5d4;
+        }
+        .theme-burgundy-gold {
+            --bg-primary: #141010;
+            --bg-secondary: #241417;
+            --bg-tertiary: #3a1f24;
+            --border-color: #4a262c;
+            --border-focus: #ffb612;
+            --text-primary: #f2e6d8;
+            --text-secondary: #cbb89a;
+            --text-accent: #ffb612;
+            --text-accent-secondary: #e8c547;
+            --color-positive: #ffb612;
+            --color-negative: #ff8f6b;
+            --color-info: #d9a441;
+            --color-gold: #ffb612;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, background-image 0.3s ease;
+        }
+        .table-container { max-height: 480px; overflow-y: auto; overflow-x: hidden; }
+        th { position: sticky; top: 0; background-color: var(--bg-secondary); z-index: 10; transition: background-color 0.3s ease; }
+        .amortization-font { font-family: 'Roboto Mono', monospace; letter-spacing: -0.025em; }
+        .table-container::-webkit-scrollbar { width: 6px; }
+        .table-container::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        .table-container::-webkit-scrollbar-thumb { background-color: var(--bg-tertiary); border-radius: 10px; }
+        .card { background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); transition: background-color 0.3s ease, border-color 0.3s ease; }
+        .input-field { background-color: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); transition: background-color 0.3s ease, border-color 0.3s ease; }
+        .input-field:focus { --tw-ring-color: var(--border-focus); border-color: var(--border-focus); }
+        .text-positive { color: var(--color-positive); }
+        .text-negative { color: var(--color-negative); }
+        .text-info { color: var(--color-info); }
+        .text-accent { color: var(--text-accent); }
+        .text-accent-secondary { color: var(--text-accent-secondary); }
+        .text-gold { color: var(--color-gold); }
+        .hover-accent:hover { color: var(--text-accent); }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+    </style>
+</head>
+<body class="theme-slate-amber">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <header class="text-center mb-8 relative">
+            <h1 class="text-2xl md:text-3xl font-bold" style="color: var(--text-primary)">
+                Amortizati<span class="theme-toggle-btn relative cursor-pointer hover-accent">o</span>n Calculator
+            </h1>
+            <div id="theme-menu" class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 rounded-lg shadow-xl z-20 text-left" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color)">
+                <a href="#" class="block px-4 py-2 text-sm hover-accent" style="color: var(--text-secondary)" data-theme="theme-slate-amber">Slate & Amber</a>
+                <a href="#" class="block px-4 py-2 text-sm hover-accent" style="color: var(--text-secondary)" data-theme="theme-purple-pink">Purple & Pink</a>
+                <a href="#" class="block px-4 py-2 text-sm hover-accent" style="color: var(--text-secondary)" data-theme="theme-49ers-gold-rush">49ers Gold Rush</a>
+                <a href="#" class="block px-4 py-2 text-sm hover-accent" style="color: var(--text-secondary)" data-theme="theme-corporate-blue">Corporate Blue</a>
+                <a href="#" class="block px-4 py-2 text-sm hover-accent" style="color: var(--text-secondary)" data-theme="theme-modern-graphite">Modern Graphite</a>
+                <a href="#" class="block px-4 py-2 text-sm hover-accent" style="color: var(--text-secondary)" data-theme="theme-burgundy-gold">Burgundy & Gold</a>
+            </div>
+        </header>
+
+        <div id="amortizationContent">
+            <!-- Form Section -->
+            <div class="card p-4 md:p-6 mb-8">
+                <div id="form-container" class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                    <!-- Scenario 1 -->
+                    <div class="loan-form p-4 md:p-6 rounded-xl" style="background-color: var(--bg-primary); border: 1px solid var(--border-color)">
+                        <h2 class="text-xl font-semibold mb-6 text-center text-accent">Loan Scenario 1</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="col-span-2">
+                                <label for="loanAmount1" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Loan Amount ($)</label>
+                                <input type="text" id="loanAmount1" class="w-full p-2.5 rounded-lg shadow-sm input-field money-input" placeholder="e.g., 300,000" value="300,000">
+                            </div>
+                            <div>
+                                <label for="interestRate1" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Rate (%)</label>
+                                <input type="number" id="interestRate1" step="0.125" class="w-full p-2.5 rounded-lg shadow-sm input-field" placeholder="e.g., 6.5" value="6.5">
+                            </div>
+                            <div>
+                                <label for="loanTerm1" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Term (Yrs)</label>
+                                <input type="number" id="loanTerm1" step="5" class="w-full p-2.5 rounded-lg shadow-sm input-field" placeholder="e.g., 30" value="30">
+                            </div>
+                             <div>
+                                <label for="extraMonthly1" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Extra Monthly ($)</label>
+                                <input type="text" id="extraMonthly1" class="w-full p-2.5 rounded-lg shadow-sm input-field money-input" placeholder="e.g., 100">
+                            </div>
+                            <div>
+                                <label for="lumpSum1" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Lump Sum ($)</label>
+                                <input type="text" id="lumpSum1" class="w-full p-2.5 rounded-lg shadow-sm input-field money-input" placeholder="e.g., 5,000">
+                            </div>
+                            <div class="col-span-2">
+                                <label for="startDate1" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Start Date</label>
+                                <input type="date" id="startDate1" class="w-full p-2.5 rounded-lg shadow-sm input-field">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scenario 2 -->
+                    <div class="loan-form p-4 md:p-6 rounded-xl" style="background-color: var(--bg-primary); border: 1px solid var(--border-color)">
+                        <h2 class="text-xl font-semibold mb-6 text-center text-accent-secondary">Loan Scenario 2</h2>
+                         <div class="grid grid-cols-2 gap-4">
+                            <div class="col-span-2">
+                                <label for="loanAmount2" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Loan Amount ($)</label>
+                                <input type="text" id="loanAmount2" class="w-full p-2.5 rounded-lg shadow-sm input-field money-input" placeholder="e.g., 300,000" value="300,000">
+                            </div>
+                            <div>
+                                <label for="interestRate2" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Rate (%)</label>
+                                <input type="number" id="interestRate2" step="0.125" class="w-full p-2.5 rounded-lg shadow-sm input-field" placeholder="e.g., 6.0" value="6.0">
+                            </div>
+                            <div>
+                                <label for="loanTerm2" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Term (Yrs)</label>
+                                <input type="number" id="loanTerm2" step="5" class="w-full p-2.5 rounded-lg shadow-sm input-field" placeholder="e.g., 30" value="30">
+                            </div>
+                            <div>
+                                <label for="extraMonthly2" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Extra Monthly ($)</label>
+                                <input type="text" id="extraMonthly2" class="w-full p-2.5 rounded-lg shadow-sm input-field money-input" placeholder="e.g., 100">
+                            </div>
+                            <div>
+                                <label for="lumpSum2" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Lump Sum ($)</label>
+                                <input type="text" id="lumpSum2" class="w-full p-2.5 rounded-lg shadow-sm input-field money-input" placeholder="e.g., 5,000">
+                            </div>
+                            <div class="col-span-2">
+                                <label for="startDate2" class="block text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Start Date</label>
+                                <input type="date" id="startDate2" class="w-full p-2.5 rounded-lg shadow-sm input-field">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Comparison Summary -->
+            <div id="comparison-summary" class="card p-6 mb-8">
+                 <h3 class="text-xl font-semibold mb-4 text-center" style="color: var(--text-primary)">Comparison Summary</h3>
+                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center mt-6">
+                     <div>
+                         <p class="text-sm uppercase tracking-widest" style="color: var(--text-secondary)">Monthly Difference</p>
+                         <p id="monthlySavings" class="text-3xl font-bold mt-1">$0.00</p>
+                         <p id="monthlySavingsText" class="text-xs mt-1" style="color: var(--text-secondary)">with Scenario 2</p>
+                     </div>
+                     <div>
+                         <p class="text-sm uppercase tracking-widest" style="color: var(--text-secondary)">Interest Savings</p>
+                         <p id="interestSavings" class="text-3xl font-bold mt-1">$0.00</p>
+                         <p id="interestSavingsText" class="text-xs mt-1" style="color: var(--text-secondary)">with Scenario 2</p>
+                     </div>
+                     <div>
+                         <p class="text-sm uppercase tracking-widest" style="color: var(--text-secondary)">PRINCIPAL MATCH</p>
+                         <p id="catchupDate" class="text-3xl font-bold mt-1">-</p>
+                         <p id="catchupPayment" class="text-xs mt-1" style="color: var(--text-secondary)">N/A</p>
+                     </div>
+                 </div>
+                 <div class="mt-8 pt-6 text-center border-t" style="border-color: var(--border-color)">
+                    <h4 id="savingsOverTimeTitle" class="text-sm uppercase tracking-widest mb-4" style="color: var(--text-secondary)">Savings Over Time</h4>
+                    <div class="flex flex-wrap items-center justify-center gap-2 text-sm">
+                        <span style="color: var(--text-primary)">Savings after</span>
+                        <select id="yearsSelect" class="rounded-lg px-2 py-1 input-field focus:ring-0">
+                        </select>
+                        <span style="color: var(--text-primary)">years:</span>
+                        <span id="savingsOverTimeAmount" class="text-2xl font-bold text-positive">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+                <!-- Loan 1 Results -->
+                <div id="loan1-results" class="card p-4 md:p-6 overflow-hidden">
+                    <h3 class="text-xl font-semibold mb-4 text-center text-accent">Loan 1 Summary</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 bg-slate-900/40 p-4 rounded-xl" style="border: 1px solid var(--border-color)">
+                        <div class="text-center">
+                            <p class="text-[10px] uppercase tracking-tighter" style="color: var(--text-secondary)">Monthly Pmt</p>
+                            <p id="monthlyPayment1" class="text-lg font-mono font-bold"></p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[10px] uppercase tracking-tighter" style="color: var(--text-secondary)">Total Interest</p>
+                            <p id="totalInterest1" class="text-lg font-mono font-bold"></p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[10px] uppercase tracking-tighter" style="color: var(--text-secondary)">Payoff Time</p>
+                            <p id="payoffTime1" class="text-sm font-mono font-semibold pt-1"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container rounded-lg border" style="border-color: var(--border-color)">
+                        <table class="w-full text-[11px] sm:text-xs text-left" style="color: var(--text-secondary)">
+                            <thead>
+                                <tr class="bg-slate-800/50">
+                                    <th class="px-1 md:px-2 py-3 text-center w-8">#</th>
+                                    <th class="px-1 md:px-2 py-3">Date</th>
+                                    <th class="px-1 md:px-2 py-3">Principal</th>
+                                    <th class="px-1 md:px-2 py-3">Interest</th>
+                                    <th class="px-1 md:px-2 py-3">Total Int.</th>
+                                    <th class="px-1 md:px-2 py-3">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="amortizationTable1"></tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button id="showFullSchedule1" class="text-xs py-2 px-4 rounded-lg transition-colors hover:brightness-110" style="color: var(--text-secondary); background-color: var(--bg-tertiary);">Show Full Schedule</button>
+                    </div>
+                </div>
+
+                <!-- Loan 2 Results -->
+                <div id="loan2-results" class="card p-4 md:p-6 overflow-hidden">
+                    <h3 class="text-xl font-semibold mb-4 text-center text-accent-secondary">Loan 2 Summary</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 bg-slate-900/40 p-4 rounded-xl" style="border: 1px solid var(--border-color)">
+                        <div class="text-center">
+                            <p class="text-[10px] uppercase tracking-tighter" style="color: var(--text-secondary)">Monthly Pmt</p>
+                            <p id="monthlyPayment2" class="text-lg font-mono font-bold"></p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[10px] uppercase tracking-tighter" style="color: var(--text-secondary)">Total Interest</p>
+                            <p id="totalInterest2" class="text-lg font-mono font-bold"></p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[10px] uppercase tracking-tighter" style="color: var(--text-secondary)">Payoff Time</p>
+                            <p id="payoffTime2" class="text-sm font-mono font-semibold pt-1"></p>
+                        </div>
+                    </div>
+
+                    <div class="table-container rounded-lg border" style="border-color: var(--border-color)">
+                        <table class="w-full text-[11px] sm:text-xs text-left" style="color: var(--text-secondary)">
+                            <thead>
+                                <tr class="bg-slate-800/50">
+                                    <th class="px-1 md:px-2 py-3 text-center w-8">#</th>
+                                    <th class="px-1 md:px-2 py-3">Date</th>
+                                    <th class="px-1 md:px-2 py-3">Principal</th>
+                                    <th class="px-1 md:px-2 py-3">Interest</th>
+                                    <th class="px-1 md:px-2 py-3">Total Int.</th>
+                                    <th class="px-1 md:px-2 py-3">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="amortizationTable2"></tbody>
+                        </table>
+                    </div>
+                     <div class="text-center mt-4">
+                        <button id="showFullSchedule2" class="text-xs py-2 px-4 rounded-lg transition-colors hover:brightness-110" style="color: var(--text-secondary); background-color: var(--bg-tertiary);">Show Full Schedule</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let fullAmortizationData1 = [];
+            let fullAmortizationData2 = [];
+            let catchupMonthIndex = -1;
+
+            const themeMenu = document.getElementById('theme-menu');
+
+            const openThemeMenu = (e) => {
+                e.stopPropagation();
+                themeMenu.classList.toggle('hidden');
+            };
+
+            document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+                btn.addEventListener('click', openThemeMenu);
+            });
+
+            document.addEventListener('click', () => themeMenu.classList.add('hidden'));
+
+            document.querySelectorAll('#theme-menu a').forEach(item => {
+                item.addEventListener('click', event => {
+                    event.preventDefault();
+                    document.body.className = event.target.getAttribute('data-theme');
+                    themeMenu.classList.add('hidden');
+                });
+            });
+
+            function formatInputValue(input) {
+                let val = input.value.replace(/[^0-9.]/g, '');
+                let parts = val.split('.');
+                parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                input.value = parts.length > 1 ? parts[0] + '.' + parts[1] : parts[0];
+            }
+
+            document.querySelectorAll('.money-input').forEach(input => {
+                input.addEventListener('input', () => formatInputValue(input));
+            });
+
+            const allAmortizationInputs = document.querySelectorAll('#amortizationContent .loan-form input');
+            const yearsSelect = document.getElementById('yearsSelect');
+            const startDate1Input = document.getElementById('startDate1');
+            const startDate2Input = document.getElementById('startDate2');
+
+            const today = new Date().toISOString().split('T')[0];
+            startDate1Input.value = today;
+            startDate2Input.value = today;
+
+            for (let i = 1; i <= 30; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                if (i === 10) option.selected = true;
+                yearsSelect.appendChild(option);
+            }
+
+            function formatNumber(num) {
+                return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num || 0);
+            }
+            
+            function calculateMonthlyPayment(loanAmount, interestRate, loanTerm) {
+                if (!loanAmount || !interestRate || !loanTerm) return 0;
+                const r = (interestRate / 100) / 12;
+                const n = loanTerm * 12;
+                return loanAmount * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+            }
+
+            function updateAmortizationCalculations() {
+                const getVal = (id) => parseFloat(document.getElementById(id).value.replace(/,/g, '')) || 0;
+                
+                const res1 = processLoan(
+                    1, 
+                    getVal('loanAmount1'), 
+                    getVal('interestRate1'), 
+                    getVal('loanTerm1'), 
+                    getVal('extraMonthly1'), 
+                    getVal('lumpSum1'), 
+                    document.getElementById('startDate1').value
+                );
+                const res2 = processLoan(
+                    2, 
+                    getVal('loanAmount2'), 
+                    getVal('interestRate2'), 
+                    getVal('loanTerm2'), 
+                    getVal('extraMonthly2'), 
+                    getVal('lumpSum2'), 
+                    document.getElementById('startDate2').value
+                );
+                
+                if (res1 && res2) {
+                    fullAmortizationData1 = res1.amortizationData;
+                    fullAmortizationData2 = res2.amortizationData;
+                    
+                    calculateCatchupPoint(fullAmortizationData1, fullAmortizationData2);
+
+                    displayAmortizationTable(1, fullAmortizationData1, false);
+                    displayAmortizationTable(2, fullAmortizationData2, false);
+                    updateComparisonSummary(res1, res2);
+                    updateSavingsOverTime(res1, res2);
+                }
+            }
+
+            function processLoan(loanNum, loanAmount, interestRate, loanTerm, extraPayment, lumpSum, startDateStr) {
+                if (!loanAmount || !interestRate || !loanTerm || !startDateStr) return null;
+
+                const r = (interestRate / 100) / 12;
+                const maxPayments = loanTerm * 12;
+                const basePayment = calculateMonthlyPayment(loanAmount, interestRate, loanTerm);
+                
+                let balance = Math.max(0, loanAmount - lumpSum);
+                let month = 0;
+                let amortizationData = [];
+                let cumulativeInterest = 0;
+                
+                const dateParts = startDateStr.split('-');
+                const startDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+
+                while(balance > 0.005 && month < maxPayments) {
+                    month++;
+                    const interest = balance * r;
+                    const totalPay = basePayment + extraPayment;
+                    let principal = (balance + interest < totalPay) ? balance : totalPay - interest;
+                    
+                    balance -= principal;
+                    cumulativeInterest += interest;
+                    
+                    const curDate = new Date(startDate);
+                    curDate.setMonth(startDate.getMonth() + month - 1);
+                    
+                    amortizationData.push({
+                        month,
+                        dateObj: new Date(curDate),
+                        dateString: `${(curDate.getMonth() + 1).toString().padStart(2, '0')}/${curDate.getFullYear().toString().slice(-2)}`,
+                        principalForMonth: principal,
+                        interestForMonth: interest,
+                        cumulativeInterest,
+                        remainingBalance: balance
+                    });
+                }
+
+                document.getElementById(`monthlyPayment${loanNum}`).textContent = `$${formatNumber(basePayment + extraPayment)}`;
+                document.getElementById(`totalInterest${loanNum}`).textContent = `$${formatNumber(cumulativeInterest)}`;
+                document.getElementById(`payoffTime${loanNum}`).textContent = `${Math.floor(month/12)}y ${month%12}m`;
+
+                return { 
+                    monthlyPayment: basePayment, 
+                    totalInterest: cumulativeInterest, 
+                    payoffMonths: month, 
+                    amortizationData, 
+                    extraPayment,
+                    lumpSum 
+                };
+            }
+
+            function calculateCatchupPoint(data1, data2) {
+                catchupMonthIndex = -1;
+                const dateEl = document.getElementById('catchupDate');
+                const pmtEl = document.getElementById('catchupPayment');
+
+                if (!data1.length || !data2.length) {
+                    dateEl.textContent = '-';
+                    pmtEl.textContent = 'N/A';
+                    return;
+                }
+
+                const getBalanceAtDate = (date) => {
+                    const targetMonth = date.getMonth();
+                    const targetYear = date.getFullYear();
+                    const row = data1.find(r => r.dateObj.getMonth() === targetMonth && r.dateObj.getFullYear() === targetYear);
+                    if (row) return row.remainingBalance;
+                    if (date < data1[0].dateObj) return Infinity; 
+                    return 0;
+                };
+
+                const b1StartOfLoan2 = getBalanceAtDate(data2[0].dateObj);
+                if (data2[0].remainingBalance <= b1StartOfLoan2) {
+                    dateEl.textContent = 'Caught up';
+                    pmtEl.textContent = 'At Start';
+                    catchupMonthIndex = 0;
+                    return;
+                }
+
+                for (let i = 0; i < data2.length; i++) {
+                    const b2 = data2[i].remainingBalance;
+                    const b1 = getBalanceAtDate(data2[i].dateObj);
+                    
+                    if (b2 <= b1) {
+                        catchupMonthIndex = i;
+                        dateEl.textContent = data2[i].dateString;
+                        pmtEl.textContent = `Payment #${data2[i].month}`;
+                        return;
+                    }
+                }
+
+                dateEl.textContent = 'Never';
+                pmtEl.textContent = 'Within term';
+            }
+            
+            function displayAmortizationTable(loanNum, data, showFull) {
+                const tableBody = document.getElementById(`amortizationTable${loanNum}`);
+                const rowsToShow = showFull ? data.length : Math.min(12, data.length);
+                let content = '';
+
+                for(let i = 0; i < rowsToShow; i++) {
+                    const row = data[i];
+                    const isCatchup = (loanNum === 2 && i === catchupMonthIndex);
+                    
+                    content += `<tr class="border-b transition-colors hover:bg-slate-800/30" style="border-color: var(--border-color)">
+                        <td class="px-1 md:px-2 py-2 text-center text-[10px] font-mono">${row.month}</td>
+                        <td class="px-1 md:px-2 py-2 font-mono">${row.dateString}</td>
+                        <td class="px-1 md:px-2 py-2 text-positive amortization-font">$${formatNumber(row.principalForMonth)}</td>
+                        <td class="px-1 md:px-2 py-2 text-negative amortization-font">$${formatNumber(row.interestForMonth)}</td>
+                        <td class="px-1 md:px-2 py-2 text-info amortization-font">$${formatNumber(row.cumulativeInterest)}</td>
+                        <td class="px-1 md:px-2 py-2 amortization-font ${isCatchup ? 'text-gold' : ''}" style="${isCatchup ? '' : 'color: var(--text-primary)'}">
+                            $${formatNumber(row.remainingBalance)}
+                        </td>
+                    </tr>`;
+                }
+                tableBody.innerHTML = content;
+                document.getElementById(`showFullSchedule${loanNum}`).classList.toggle('hidden', showFull || data.length <= 12);
+            }
+
+            document.getElementById('showFullSchedule1').addEventListener('click', () => displayAmortizationTable(1, fullAmortizationData1, true));
+            document.getElementById('showFullSchedule2').addEventListener('click', () => displayAmortizationTable(2, fullAmortizationData2, true));
+
+            function updateComparisonSummary(res1, res2) {
+                const mDiff = (res1.monthlyPayment + res1.extraPayment) - (res2.monthlyPayment + res2.extraPayment);
+                const iDiff = res1.totalInterest - res2.totalInterest;
+
+                const mEl = document.getElementById('monthlySavings');
+                mEl.textContent = `$${formatNumber(Math.abs(mDiff))}`;
+                mEl.className = `text-3xl font-bold mt-1 ${mDiff > 0.01 ? 'text-positive' : mDiff < -0.01 ? 'text-negative' : ''}`;
+                document.getElementById('monthlySavingsText').textContent = mDiff > 0.01 ? 'cheaper with Scenario 2' : mDiff < -0.01 ? 'more expensive' : 'identical';
+
+                const iEl = document.getElementById('interestSavings');
+                iEl.textContent = `$${formatNumber(Math.abs(iDiff))}`;
+                iEl.className = `text-3xl font-bold mt-1 ${iDiff > 0.01 ? 'text-positive' : iDiff < -0.01 ? 'text-negative' : ''}`;
+                document.getElementById('interestSavingsText').textContent = iDiff > 0.01 ? 'savings with Scenario 2' : iDiff < -0.01 ? 'extra cost' : 'identical';
+            }
+
+            function updateSavingsOverTime(res1, res2) {
+                const selectedMonths = parseInt(yearsSelect.value) * 12;
+                let totalSavings = 0;
+                for(let m = 1; m <= selectedMonths; m++) {
+                    const p1 = (m <= res1.payoffMonths) ? (res1.monthlyPayment + res1.extraPayment) : 0;
+                    const p2 = (m <= res2.payoffMonths) ? (res2.monthlyPayment + res2.extraPayment) : 0;
+                    totalSavings += (p1 - p2);
+                }
+                totalSavings += (res1.lumpSum - res2.lumpSum);
+
+                const sEl = document.getElementById('savingsOverTimeAmount');
+                sEl.textContent = `$${formatNumber(Math.abs(totalSavings))}`;
+                sEl.className = `text-2xl font-bold ${totalSavings > 0.01 ? 'text-positive' : totalSavings < -0.01 ? 'text-negative' : ''}`;
+            }
+
+            allAmortizationInputs.forEach(input => input.addEventListener('input', updateAmortizationCalculations));
+            yearsSelect.addEventListener('change', updateAmortizationCalculations);
+
+            updateAmortizationCalculations();
+        });
+    </script>
+</body>
+</html>
